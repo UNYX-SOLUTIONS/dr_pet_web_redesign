@@ -6,6 +6,7 @@ import { WEB_OPTIONS } from '../data/proposal.data';
 import { formatUsd } from '../lib/estimate';
 import type { WebOptionId } from '../types/proposal.types';
 import { cn } from '@/lib/utils';
+import { WebMockup } from './WebMockup';
 
 export function WebOptionsPanel() {
   const [optionId, setOptionId] = useState<WebOptionId>('landing');
@@ -30,7 +31,7 @@ export function WebOptionsPanel() {
 
       <fieldset className="mt-4">
         <legend className="sr-only">Alternativa web</legend>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-4 lg:grid-cols-2">
           {WEB_OPTIONS.map((item) => {
             const selected = item.id === optionId;
 
@@ -38,7 +39,7 @@ export function WebOptionsPanel() {
               <label
                 key={item.id}
                 className={cn(
-                  'flex cursor-pointer flex-col gap-2 rounded-2xl border p-5 transition-all focus-within:ring-2 focus-within:ring-ring',
+                  'flex cursor-pointer flex-col gap-3 rounded-3xl border p-3 transition-all focus-within:ring-2 focus-within:ring-ring sm:p-4',
                   selected
                     ? 'border-primary bg-brand-blue-light/60 shadow-sm'
                     : 'border-brand-gray-200 bg-white hover:border-primary/30'
@@ -52,7 +53,10 @@ export function WebOptionsPanel() {
                   onChange={() => setOptionId(item.id)}
                   className="sr-only"
                 />
-                <span className="flex items-center justify-between gap-3">
+
+                <WebMockup variant={item.id} />
+
+                <span className="flex items-center justify-between gap-3 px-1">
                   <span className="text-base font-black text-primary">{item.name}</span>
                   <span
                     className={cn(
@@ -64,8 +68,26 @@ export function WebOptionsPanel() {
                     {selected && <Check className="h-3 w-3" />}
                   </span>
                 </span>
-                <span className="text-sm leading-relaxed text-brand-gray/75">{item.tagline}</span>
-                <span className="mt-1 text-sm font-bold text-brand-gray-700">
+
+                <span className="px-1 text-sm leading-relaxed text-brand-gray/75">
+                  {item.tagline}
+                </span>
+
+                <span className="flex flex-wrap gap-1.5 px-1">
+                  {(item.id === 'landing'
+                    ? ['Contenido institucional', 'Contacto y agenda', 'Sin venta en línea']
+                    : ['Catálogo y carrito', 'Pedidos y pagos', 'Incluye la Landing']
+                  ).map((chip) => (
+                    <span
+                      key={chip}
+                      className="rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-brand-gray-600 ring-1 ring-brand-gray-200"
+                    >
+                      {chip}
+                    </span>
+                  ))}
+                </span>
+
+                <span className="px-1 text-sm font-bold text-brand-gray-700">
                   {formatUsd(item.implementation)} de implementación
                   {item.datafastCertification > 0
                     ? ` + ${formatUsd(item.datafastCertification)} certificación`
@@ -78,6 +100,11 @@ export function WebOptionsPanel() {
           })}
         </div>
       </fieldset>
+
+      <p className="mt-3 rounded-2xl bg-canvas px-4 py-3 text-xs leading-relaxed text-brand-gray-600">
+        La Landing informa y dirige al contacto o a la agenda. El E-commerce conserva esa presencia
+        y suma catálogo, carrito, pedidos y pagos con Datafast. No se pueden contratar ambas.
+      </p>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-12">
         <div className="rounded-3xl border border-brand-gray-200 bg-white p-6 lg:col-span-7">

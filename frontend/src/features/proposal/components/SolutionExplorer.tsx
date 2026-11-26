@@ -1,11 +1,20 @@
 'use client';
 
-import { useState } from 'react';
-import { ArrowRight, Check, MessageCircle, Sparkles } from 'lucide-react';
+import { useRef, useState } from 'react';
+import {
+  ArrowRight,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  MessageCircle,
+  MousePointerClick,
+  Sparkles,
+} from 'lucide-react';
 import { SOLUTIONS } from '../data/proposal.data';
 import type { SolutionId } from '../types/proposal.types';
 import { cn } from '@/lib/utils';
 import { AiChatDemo } from './AiChatDemo';
+import { CrmReminderDemo } from './CrmReminderDemo';
 import { LobbyPreview } from './LobbyPreview';
 import { WebOptionsPanel } from './WebOptionsPanel';
 
@@ -61,8 +70,70 @@ function CrmChannels() {
 
 export function SolutionExplorer() {
   const [active, setActive] = useState<SolutionId>('ai');
-  const solution = SOLUTIONS.find((item) => item.id === active) ?? SOLUTIONS[0];
+  const touchStartX = useRef<number | null>(null);
+  const activeIndex = SOLUTIONS.findIndex((item) => item.id === active);
+  const solution = SOLUTIONS[activeIndex] ?? SOLUTIONS[0];
   const Icon = solution.icon;
+
+  const goToIndex = (index: number) => {
+    const normalized = (index + SOLUTIONS.length) % SOLUTIONS.length;
+    setActive(SOLUTIONS[normalized].id);
+  };
+
+  const goNext = () => goToIndex(activeIndex + 1);
+  const goPrevious = () => goToIndex(activeIndex - 1);
+
+  const selectSolution = (id: SolutionId) => {
+    setActive(id);
+
+    if (typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches) {
+      requestAnimationFrame(() => {
+        document
+          .querySelector('[data-solution-panel]')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+  };
+
+  const handleTablistKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) {
+      return;
+    }
+
+    event.preventDefault();
+    const nextIndex =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? SOLUTIONS.length - 1
+          : activeIndex + (event.key === 'ArrowRight' ? 1 : -1);
+    const normalized = (nextIndex + SOLUTIONS.length) % SOLUTIONS.length;
+    setActive(SOLUTIONS[normalized].id);
+    document.getElementById(`tab-${SOLUTIONS[normalized].id}`)?.focus();
+  };
+
+  const handleTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
+    touchStartX.current = event.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
+    if (touchStartX.current === null) {
+      return;
+    }
+
+    const delta = (event.changedTouches[0]?.clientX ?? 0) - touchStartX.current;
+    touchStartX.current = null;
+
+    if (Math.abs(delta) < 50) {
+      return;
+    }
+
+    if (delta < 0) {
+      goNext();
+    } else {
+      goPrevious();
+    }
+  };
 
   return (
     <section id="soluciones" className="scroll-mt-24 bg-white py-16 lg:py-24">
@@ -79,12 +150,17 @@ export function SolutionExplorer() {
             Cada solución funciona por separado, pero se potencia cuando se combinan. Explora qué
             incluye cada una y qué cambia para Dr. Pet.
           </p>
+          <p className="mt-3 flex flex-wrap items-center gap-2 text-xs font-semibold text-brand-gray-500">
+            <MousePointerClick className="h-4 w-4 text-primary" aria-hidden="true" />
+            Toca otra solución, usa las flechas o desliza el panel para recorrerlas.
+          </p>
         </div>
 
         <div
           role="tablist"
           aria-label="Soluciones de la propuesta"
-          className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+          onKeyDown={handleTablistKeyDown}
+          className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
         >
           {SOLUTIONS.map((item) => {
             const TabIcon = item.icon;
@@ -98,12 +174,12 @@ export function SolutionExplorer() {
                 id={`tab-${item.id}`}
                 aria-selected={selected}
                 aria-controls={`panel-${item.id}`}
-                onClick={() => setActive(item.id)}
+                onClick={() => selectSolution(item.id)}
                 className={cn(
-                  'flex items-center gap-3 rounded-2xl border p-4 text-left transition-all',
+                  'group flex items-center gap-3 rounded-2xl border p-4 text-left transition-all',
                   selected
                     ? 'border-primary bg-brand-blue-900 text-white shadow-lg'
-                    : 'border-brand-gray-200 bg-white text-brand-gray-700 hover:border-primary/30 hover:bg-brand-blue-light/30'
+                    : 'border-brand-gray-200 bg-white text-brand-gray-700 hover:-translate-y-0.5 hover:border-primary/30 hover:bg-brand-blue-light/30'
                 )}
               >
                 <span
@@ -116,7 +192,7 @@ export function SolutionExplorer() {
                 >
                   <TabIcon className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <span className="min-w-0">
+                <span className="min-w-0 flex-1">
                   <span className="block text-sm font-black leading-tight">{item.name}</span>
                   <span
                     className={cn(
@@ -127,6 +203,15 @@ export function SolutionExplorer() {
                     {item.kicker}
                   </span>
                 </span>
+                <ChevronRight
+                  className={cn(
+                    'h-4 w-4 shrink-0 transition-transform',
+                    selected
+                      ? 'text-accent'
+                      : 'text-brand-gray-300 group-hover:translate-x-0.5 group-hover:text-primary'
+                  )}
+                  aria-hidden="true"
+                />
               </button>
             );
           })}
@@ -137,8 +222,52 @@ export function SolutionExplorer() {
           role="tabpanel"
           id={`panel-${active}`}
           aria-labelledby={`tab-${active}`}
-          className="mt-6 animate-fade-in rounded-[2rem] border border-brand-gray-200 bg-canvas p-5 sm:p-8 lg:p-10"
+          data-solution-panel
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          className="relative mt-6 scroll-mt-32 animate-fade-in touch-pan-y rounded-[2rem] border border-brand-gray-200 bg-canvas p-5 sm:p-8 lg:p-10"
         >
+          <button
+            type="button"
+            onClick={goPrevious}
+            aria-label="Solución anterior"
+            className="absolute -left-5 top-24 z-10 hidden h-11 w-11 items-center justify-center rounded-full border border-brand-gray-200 bg-white text-primary shadow-organic transition-colors hover:bg-brand-blue-light lg:flex"
+          >
+            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={goNext}
+            aria-label="Solución siguiente"
+            className="absolute -right-5 top-24 z-10 hidden h-11 w-11 items-center justify-center rounded-full border border-brand-gray-200 bg-white text-primary shadow-organic transition-colors hover:bg-brand-blue-light lg:flex"
+          >
+            <ChevronRight className="h-5 w-5" aria-hidden="true" />
+          </button>
+
+          <div className="mb-4 flex items-center justify-between gap-3 lg:hidden">
+            <span className="text-xs font-bold text-brand-gray-500">
+              Solución {activeIndex + 1} de {SOLUTIONS.length}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={goPrevious}
+                aria-label="Solución anterior"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-brand-gray-200 bg-white text-primary transition-colors hover:bg-brand-blue-light"
+              >
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={goNext}
+                aria-label="Solución siguiente"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-brand-gray-200 bg-white text-primary transition-colors hover:bg-brand-blue-light"
+              >
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
               <div className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-primary shadow-sm">
@@ -227,9 +356,56 @@ export function SolutionExplorer() {
           </div>
 
           {active === 'ai' && <AiChatDemo />}
-          {active === 'crm' && <CrmChannels />}
+          {active === 'crm' && (
+            <>
+              <CrmChannels />
+              <CrmReminderDemo />
+            </>
+          )}
           {active === 'web' && <WebOptionsPanel />}
           {active === 'lobby' && <LobbyPreview />}
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            {SOLUTIONS.map((item, index) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => selectSolution(item.id)}
+                aria-label={`Ir a ${item.name}`}
+                aria-current={index === activeIndex ? 'true' : undefined}
+                className={cn(
+                  'h-2 rounded-full transition-all',
+                  index === activeIndex
+                    ? 'w-6 bg-primary'
+                    : 'w-2 bg-brand-gray-300 hover:bg-brand-gray-400'
+                )}
+              />
+            ))}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={goPrevious}
+              aria-label="Solución anterior"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-brand-gray-200 bg-white text-primary transition-colors hover:bg-brand-blue-light"
+            >
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <span className="min-w-[4rem] text-center text-xs font-bold text-brand-gray-500">
+              {activeIndex + 1} / {SOLUTIONS.length}
+            </span>
+            <button
+              type="button"
+              onClick={goNext}
+              aria-label="Solución siguiente"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-brand-gray-200 bg-white text-primary transition-colors hover:bg-brand-blue-light"
+            >
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </div>
     </section>

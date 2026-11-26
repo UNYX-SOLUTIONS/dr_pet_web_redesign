@@ -1,5 +1,6 @@
 import {
   Bot,
+  Cable,
   Clock,
   Database,
   Globe,
@@ -11,9 +12,12 @@ import {
   ShoppingBag,
   Stethoscope,
   TrendingUp,
+  Tv,
   Users,
+  Volume2,
   Wallet,
   Workflow,
+  Wrench,
 } from 'lucide-react';
 import type {
   AiExchange,
@@ -421,6 +425,44 @@ export const BUDGET_CONTROL = [
   'Bloqueo preventivo de nuevas operaciones facturables controladas por UNYX al alcanzar el límite.',
   'Facturación del consumo efectivo, no del presupuesto asignado.',
   'Ampliaciones siempre con autorización de Dr. Pet.',
+];
+
+export const LOBBY_EQUIPMENT = [
+  {
+    id: 'kiosco',
+    name: 'Kiosco GP215B',
+    detail: 'Windows · registro de llegada y turno digital o impreso.',
+    price: 1600,
+    icon: Monitor,
+  },
+  {
+    id: 'tv',
+    name: 'Smart TV 43”',
+    detail: 'Pantalla de turnos, avisos y contenido institucional.',
+    price: 385,
+    icon: Tv,
+  },
+  {
+    id: 'parlante',
+    name: 'Parlante activo ambiental',
+    detail: 'Anuncios por voz con tecnología local.',
+    price: 140,
+    icon: Volume2,
+  },
+  {
+    id: 'accesorios',
+    name: 'Soporte, cables y accesorios',
+    detail: 'Montaje de TV, cableado y accesorios de instalación.',
+    price: 65,
+    icon: Cable,
+  },
+  {
+    id: 'instalacion',
+    name: 'Instalación y configuración física',
+    detail: 'Puesta en marcha en la sucursal.',
+    price: 150,
+    icon: Wrench,
+  },
 ];
 
 export const INTEGRAL_SELECTION: PackageSelection = {
