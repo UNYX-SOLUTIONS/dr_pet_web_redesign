@@ -100,6 +100,16 @@ La imagen usa el build `standalone` de Next.js sobre Node 20 Alpine y corre como
 - El healthcheck consulta `/` cada 15s; el servicio queda `unhealthy` si Next.js no responde.
 - `.env` está en `.gitignore`; no se copia a la imagen (ver `.dockerignore`).
 
+## Propuesta comercial (ruta privada)
+
+La propuesta interactiva para Dr. Pet vive en `/propuesta`. No está enlazada desde el sitio público y se sirve con `noindex`.
+
+- Contenido y precios: `frontend/src/features/proposal/data/proposal.data.ts`
+- Cálculo del paquete: `frontend/src/features/proposal/lib/estimate.ts`
+- Fuente funcional: `Propuesta_Dr_Pet_Revision_v3.md`
+
+El cotizador replica los totales de la propuesta v3 (paquete integral: $5.290 iniciales, $250/mes, $8.434 el primer año y $3.144 desde el segundo año). Cualquier ajuste de alcance, precio o condición debe hacerse en el archivo de datos.
+
 ## Estructura
 
 ```text
@@ -134,6 +144,7 @@ La arquitectura completa, el contexto del negocio, la paleta oficial y el roadma
 - [x] Home completa: hero orgánico, trust bar, servicios bento, filosofía, plan, sucursales y CTA final
 - [x] Divisores wave, geometría orgánica y tipografía Lato
 - [x] Datos mock de home, servicios, plan y sucursales
+- [x] Landing privada de propuesta con explorador de soluciones, demo de IA y cotizador interactivo
 - [ ] Páginas internas y datos mock completos
 - [ ] Formularios y flujo de agendamiento
 - [ ] SEO técnico y JSON-LD
